@@ -275,8 +275,8 @@
       <label class="fld" style="margin:0"><span class="l">Score</span><input type="number" id="w_sc" value="70"></label>
       <label class="fld" style="margin:0"><span class="l">Entry US$</span><input type="number" id="w_en" value="180" step="0.01"></label>
       <label class="fld" style="margin:0"><span class="l">Position A$</span><input type="number" id="w_po" value="1000" step="50"></label>
-      <label class="fld" style="margin:0"><span class="l">Stop %</span><input type="number" id="w_sl" value="15"></label>
-      <label class="fld" style="margin:0"><span class="l">Target %</span><input type="number" id="w_tp" value="25" step="5"></label>
+      <label class="fld" style="margin:0"><span class="l">Stop %</span><input type="number" id="w_sl" value="12"></label>
+      <label class="fld" style="margin:0"><span class="l">Target %</span><input type="number" id="w_tp" value="30" step="5"></label>
     </div>
     <button class="btn pri full" style="margin-top:12px" onclick="addWatch()">Add signal</button>
   </div>
@@ -403,7 +403,7 @@ function autoFill(sym,st){
   FACTORS.forEach(function(ff){var k=ff[0],o=f[k]||{v:0,known:false};SV[k].v=o.v;SV[k].known=o.known;var sl=document.querySelector('.fs[data-k="'+k+'"]');if(sl){sl.value=o.v;document.getElementById('fv_'+k).textContent=o.v+' / '+ff[2];sl.parentNode.querySelectorAll('.qbtn').forEach(function(x){x.classList.toggle('on',(x.dataset.q==='1')===o.known);});}});
   score();
   // suggested risk levels from volatility, position from 2% account risk
-  var daily=av/15.87;var stop=Math.min(25,Math.max(8,Math.round(daily*3)));var tp=Math.min(100,stop*2);
+  var daily=av/15.87;var stop=Math.min(25,Math.max(8,Math.round(daily*3)));var tp=Math.min(100,Math.round(stop*2.6));
   S.sl=stop;S.tp=tp;document.getElementById('i_sl').value=stop;document.getElementById('o_sl').textContent=stop;document.getElementById('i_tp').value=tp;document.getElementById('o_tp').textContent=tp;
   var riskAUD=S.cap*0.02;var pos=Math.min(S.cap*0.5,Math.max(100,Math.round((riskAUD/(stop/100))/50)*50));S.pos=pos;document.getElementById('i_pos').value=pos;document.getElementById('o_posL').textContent=pos;
   document.querySelectorAll('.presets button').forEach(function(x){x.classList.remove('on');});
