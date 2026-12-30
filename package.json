@@ -1,0 +1,13 @@
+{
+  "name": "earnings-intel-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Keyless market-data proxy for Earnings Intel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
