@@ -127,7 +127,7 @@
     <div id="popular" style="display:flex;gap:7px;overflow-x:auto;padding-bottom:2px"></div>
   </div>
 
-  <div id="liveSetup" class="setup">
+  <div id="liveSetup" class="setup" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <b style="font-size:15px">Go live · any ticker</b><span class="badge b-snap">Demo data</span>
     </div>
@@ -492,9 +492,11 @@ function pushSignals(){var url=document.getElementById('z_url').value.trim();var
 /* ---------- init ---------- */
 loadStore();buildFactors();score();renderSig();
 renderStock('NVDA',{meta:{},series:BAKED.NVDA.series},{name:BAKED.NVDA.name,earnings:BAKED.NVDA.earnings},false);
-function probeLive(){var st=document.getElementById('apiStatus');st.style.color='var(--mut)';st.textContent='Connecting to live data…';
+function probeLive(tries){tries=tries||0;
   fetch(apiBase()+'/api/health').then(function(r){return r.json();}).then(function(j){
-    if(j&&j.ok){document.getElementById('liveSetup').style.display='none';loadTicker('NVDA');}
-    else{st.style.color='#f5a623';st.textContent='Backend reached but not ready — tap Connect to retry.';}
-  }).catch(function(){st.style.color='#f5a623';st.textContent='Backend waking up (free tier sleeps when idle). Give it ~40s, then tap Connect live data.';});}
+    if(j&&j.ok){loadTicker('NVDA');}
+    else if(tries<8){setTimeout(function(){probeLive(tries+1);},5000);}
+  }).catch(function(){
+    if(tries<8){document.getElementById('s_badge').innerHTML='<span class="badge b-snap">Waking…</span>';setTimeout(function(){probeLive(tries+1);},5000);}
+  });}
 probeLive();
