@@ -3,7 +3,10 @@
 // CORS open so the Claude artifact frontend can call it directly.
 
 const http = require('http');
+const fs = require('fs');
 const PORT = process.env.PORT || 10000;
+let FRONTEND = '<h1>Earnings Intel API</h1><p>See /api/health</p>';
+try { FRONTEND = fs.readFileSync(__dirname + '/public/index.html', 'utf8'); } catch (e) { /* api-only */ }
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36';
 
 // ---- Yahoo crumb/cookie cache (needed for quote/quoteSummary) ----
@@ -121,7 +124,11 @@ http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   const p = u.pathname, qp = u.searchParams;
   try {
-    if (p === '/' || p === '/api/health') return send(res, 200, { ok: true, service: 'earnings-intel-api', time: new Date().toISOString() });
+    if (p === '/' || p === '/index.html' || p === '/app') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+      return res.end(FRONTEND);
+    }
+    if (p === '/api/health') return send(res, 200, { ok: true, service: 'earnings-intel-api', time: new Date().toISOString() });
     if (p === '/api/search') { const q = qp.get('q'); if (!q) return send(res, 400, { error: 'q required' }); return send(res, 200, await search(q)); }
     if (p === '/api/chart') { const s = qp.get('symbol'); if (!s) return send(res, 400, { error: 'symbol required' }); return send(res, 200, await chart(s, qp.get('range'), qp.get('interval'))); }
     if (p === '/api/stats') { const s = qp.get('symbol'); if (!s) return send(res, 400, { error: 'symbol required' }); return send(res, 200, await stats(s)); }
