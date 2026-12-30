@@ -68,7 +68,7 @@ async function chart(symbol, range, interval) {
 }
 
 async function stats(symbol) {
-  const mods = 'summaryDetail,defaultKeyStatistics,financialData,price,calendarEvents,earningsHistory';
+  const mods = 'summaryDetail,defaultKeyStatistics,financialData,price,calendarEvents,earningsHistory,earningsTrend';
   const u = 'https://query2.finance.yahoo.com/v10/finance/quoteSummary/' + encodeURIComponent(symbol) +
     '?modules=' + mods + (CRUMB ? '&crumb=' + encodeURIComponent(CRUMB) : '');
   let j;
@@ -77,8 +77,10 @@ async function stats(symbol) {
   const r = j.quoteSummary && j.quoteSummary.result && j.quoteSummary.result[0];
   if (!r) return { partial: true, reason: 'no summary' };
   const sd = r.summaryDetail || {}, ks = r.defaultKeyStatistics || {}, fd = r.financialData || {},
-        pr = r.price || {}, ce = r.calendarEvents || {}, eh = r.earningsHistory || {};
+        pr = r.price || {}, ce = r.calendarEvents || {}, eh = r.earningsHistory || {}, et = r.earningsTrend || {};
   const v = o => (o && typeof o.raw === 'number') ? o.raw : null;
+  const trend0 = (et.trend || []).find(t => t.period === '0q') || (et.trend || [])[0] || {};
+  const rev = trend0.epsRevisions || {};
   const earnings = (eh.history || []).map(h => ({
     date: h.quarter && h.quarter.fmt, estimate: v(h.epsEstimate), actual: v(h.epsActual),
     surprisePct: v(h.surprisePercent) != null ? +(v(h.surprisePercent) * 100).toFixed(2) : null
@@ -94,8 +96,11 @@ async function stats(symbol) {
     grossMargin: v(fd.grossMargins) != null ? +(v(fd.grossMargins) * 100).toFixed(1) : null,
     profitMargin: v(sd.profitMargins) != null ? +(v(sd.profitMargins) * 100).toFixed(1) : null,
     recommendation: fd.recommendationKey || null, targetMean: v(fd.targetMeanPrice),
+    analystCount: v(fd.numberOfAnalystOpinions),
     shortPct: v(ks.shortPercentOfFloat) != null ? +(v(ks.shortPercentOfFloat) * 100).toFixed(1) : null,
     beta: v(sd.beta) || v(ks.beta), hi52: v(sd.fiftyTwoWeekHigh), lo52: v(sd.fiftyTwoWeekLow),
+    freeCashflow: v(fd.freeCashflow), totalCash: v(fd.totalCash), totalDebt: v(fd.totalDebt),
+    revUp: v(rev.upLast30days), revDown: v(rev.downLast30days),
     nextEarnings, earnings
   };
 }
